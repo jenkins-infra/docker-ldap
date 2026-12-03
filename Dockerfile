@@ -62,6 +62,7 @@ RUN \
   rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 COPY config/slapd.conf /etc/ldap/slapd.conf
+# TODO: since it is overriden in production, let's remove this Let's Encrypt Certificate Authority
 COPY acme/ca.crt /etc/ldap/ssl-ca/ca.crt
 
 RUN \

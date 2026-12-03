@@ -1,0 +1,55 @@
+services:
+  ensure_certificate_chain:
+    build:
+      context: ./
+      # No need for build args on local development
+      target: ldap
+    volumes:
+      - ldap-ssl:/ssl:rw
+      - ./dev-tools:/dev-tools:ro
+    working_dir: /ssl
+    entrypoint:
+      - /bin/bash
+      - /dev-tools/generate-certificate-chain.sh
+
+  ldap:
+    build:
+      context: ./
+      # No need for build args on local development
+      target: ldap
+    depends_on:
+      ensure_certificate_chain:
+        condition: service_completed_successfully
+    ports:
+      - 636:636
+    volumes:
+      - ldap-ssl:/etc/ldap/ssl-ca:ro
+      - ldap-ssl:/etc/ldap/ssl:ro
+    healthcheck:
+      # Note: it only succeeds once the initial data has been loaded, so we delay the startup time
+      test: ["CMD", "/entrypoint/healthcheck"]
+      interval: 30s
+      timeout: 2s
+      retries: 2
+      start_period: 5s
+      start_interval: 2s
+
+  load_mock_data:
+    build:
+      context: ./
+      # No need for build args on local development
+      target: ldap
+    depends_on:
+      ldap:
+        # LDAP must be started but do not wait for the LDAP healhcheck as it needs data loaded
+        condition: service_started
+    volumes:
+      - ./mock.ldif:/var/backups/backup.latest.ldif:rw
+      - ./dev-tools:/dev-tools:ro
+    network_mode: service:ldap # Share network stack with the LDAP container
+    entrypoint:
+      - /bin/bash
+      - /dev-tools/load-mock-data.sh
+
+volumes:
+  ldap-ssl:
