@@ -13,6 +13,33 @@ o: Jenkins users
 dc: Jenkins-Ci
 description: Jenkins users
 
+dn: ou=pwpolicies,dc=jenkins-ci,dc=org
+objectClass: top
+objectClass: organizationalUnit
+ou: pwpolicies
+
+dn: cn=default,ou=pwpolicies,dc=jenkins-ci,dc=org
+cn: default
+objectClass: pwdPolicy
+objectClass: person
+objectClass: top
+pwdAllowUserChange: TRUE
+pwdAttribute: userPassword
+pwdCheckQuality: 2
+pwdExpireWarning: 600
+pwdFailureCountInterval: 30
+pwdGraceAuthNLimit: 5
+pwdInHistory: 5
+pwdLockout: TRUE
+pwdLockoutDuration: 5
+pwdMaxAge: 0
+pwdMaxFailure: 3
+pwdMinAge: 0
+pwdMinLength: 5
+pwdMustChange: FALSE
+pwdSafeModify: FALSE
+sn: dummy value
+
 dn: cn=admin,dc=jenkins-ci,dc=org
 objectClass: simpleSecurityObject
 objectClass: organizationalRole
